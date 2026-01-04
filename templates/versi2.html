@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Komparasi Sinopsis V2</title>
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background-color: #1e1e1e; color: #eee; display: flex; flex-direction: column; height: 100vh; }
+        
+        header { padding: 20px; text-align: center; background: #252525; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        h1 { margin: 0; font-weight: 300; letter-spacing: 2px; color: #bb86fc; }
+
+        .container { display: flex; flex: 1; padding: 20px; gap: 20px; }
+        
+        .panel { flex: 1; display: flex; flex-direction: column; }
+        .panel h3 { text-align: center; color: #03dac6; }
+        
+        textarea { 
+            flex: 1; 
+            background: #2c2c2c; color: #fff; border: 1px solid #444; 
+            padding: 15px; font-size: 16px; resize: none; border-radius: 8px;
+        }
+        textarea:focus { outline: none; border-color: #bb86fc; }
+
+        .controls { text-align: center; padding: 20px; background: #252525; }
+        
+        button { 
+            padding: 12px 40px; background: #bb86fc; border: none; 
+            border-radius: 30px; font-weight: bold; font-size: 18px; 
+            cursor: pointer; transition: 0.3s; color: #000;
+        }
+        button:hover { background: #9955e6; transform: scale(1.05); }
+
+        #scoreDisplay { margin-top: 15px; font-size: 28px; font-weight: bold; color: #03dac6; }
+        
+        .switch-link { color: #888; text-decoration: none; display: block; margin-top: 10px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>NOVEL COMPARATOR</h1>
+    </header>
+
+    <div class="container">
+        <div class="panel">
+            <h3>SINOPSIS A</h3>
+            <textarea id="text1" placeholder="Paste sinopsis novel pertama di sini..."></textarea>
+        </div>
+        <div class="panel">
+            <h3>SINOPSIS B</h3>
+            <textarea id="text2" placeholder="Paste sinopsis novel kedua di sini..."></textarea>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="cekSimilarity()">COMPARE NOW</button>
+        <div id="scoreDisplay"></div>
+        <a href="/" class="switch-link">← Kembali ke Versi Sederhana</a>
+    </div>
+
+    <script>
+        async function cekSimilarity() {
+            const t1 = document.getElementById('text1').value;
+            const t2 = document.getElementById('text2').value;
+            const scoreDiv = document.getElementById('scoreDisplay');
+
+            scoreDiv.innerText = "Calculating...";
+            
+            const req = await fetch('/hitung_similarity', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({sinopsis1: t1, sinopsis2: t2})
+            });
+            const data = await req.json();
+
+            if(data.status === 'success') {
+                scoreDiv.innerText = data.score + "% Similarity";
+            } else {
+                scoreDiv.innerText = "Error!";
+                alert(data.message);
+            }
+        }
+    </script>
+</body>
+</html>
